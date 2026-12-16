@@ -4,7 +4,24 @@
 
 安装包和更新文件都发在本仓库的 GitHub Releases。应用按 `app/mygo.json` 里的 `updates.github` 和 `updates.publicKey` 检查并校验更新。
 
-## 在 Mac 上本地发版（1.0.0 就是这样发的）
+## 云端自动发版（Mac mini Self-hosted Runner，默认）
+
+发版已全面迁移至局域网 Mac mini Runner（`.github/workflows/release.yml` → `Seaony/mac-release-hub/scripts/ci-momento-release.sh`），**不再在主力机本地构建、签名或公证**。
+
+1. 更新 `app/mygo.json` 的 `version` 和 `app/CHANGELOG.md` 的 `## <版本号>`，提交并推送到 `origin/master`。
+2. 正式发版：打并推送与 `app/mygo.json` 一致的注释标签：
+   ```sh
+   git tag -a v<版本号> -m "Momento <版本号>"
+   git push origin v<版本号>
+   ```
+   Mac mini Runner 会自动运行 `go test`/`go vet`、使用本机 `Developer ID` 证书与 `notary` 公证凭据构建并签公证 macOS DMG、交叉编译 Windows/Linux 安装包与签名更新清单、验证 DMG 票据、上传并追加 `.github/release-downloads.md` 说明后直接公开 Release，并核对线上 `update-darwin-universal.json` 可下载。
+3. 仅试跑（不上传、不公开）：
+   ```sh
+   gh workflow run release.yml --ref master -f dry_run=true
+   ```
+4. 触发后用 `gh run watch <run_id> --exit-status` 盯到完成；若中途断网或公证排队超时，直接 `gh run rerun <run_id>`。
+
+## 历史参考：在 Mac 上本地发版（已由 Mac mini Runner 替代）
 
 需要：
 

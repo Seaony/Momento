@@ -55,4 +55,4 @@ go test ./...
 - 按当前任务文件的步骤推进，每块完成并验证后提交并立即推送 origin master。禁止 force push、secrets、WIP 提交。
 - 提交格式 `<type>: <一句简短中文>`，type 为 feat / fix / refactor / test / docs / chore，无正文和署名。
 - 不把 develop 的任何内容带进功能分支，不使用改名 refspec。
-- 用户说发版就按 `.github/RELEASING.md` 一次跑完：构建、签名、公证、上传、检查后直接公开，不停在草稿等确认；更新私钥和签名证书不进仓库。交叉编译、打包、正式签名、公证、签名更新和真机运行分别记录验证结果。
+- 发版已迁移至局域网 Mac mini 的 GitHub Self-hosted Runner（`.github/workflows/release.yml` → `Seaony/mac-release-hub/scripts/ci-momento-release.sh`），**不在主力机本地构建、签名或公证**。用户说发版时按 `.github/RELEASING.md` 更新 `app/mygo.json` 与 `app/CHANGELOG.md` 并推上 `origin/master`，再打注释标签 `git tag -a v<版本号> -m "Momento <版本号>" && git push origin v<版本号>` 触发 Runner 自动完成三端构建、签名、公证、上传、追加下载说明并直接公开（不停在草稿）；随后用 `gh run watch <run_id> --exit-status` 盯到成功并核验线上更新源后再汇报。更新私钥和签名证书不进仓库。
